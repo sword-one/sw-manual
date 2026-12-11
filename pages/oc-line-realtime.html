@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OCの修正依頼LINEにすぐ気づく</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="../index.html">← 一覧にもどる</a><span class="site">ソードワン 自動化マニュアル</span></nav>
+
+  <header>
+    <div class="eyebrow">オフィスコンビニ ・ LINE</div>
+    <h1>OCの修正依頼LINEにすぐ気づく ― 投稿の瞬間にClaudeが起きる</h1>
+    <div class="tags"><span class="tag auto">投稿が来たらすぐ</span><span class="tag accent">クラウドで動く</span></div>
+    <p class="lead">LINEグループ「OCシステム開発」に、OC責任者が補充指示書の修正依頼や質問を書き込むと、公式LINE「オフィスコンビニ業務通知」がそれを受け取り、Claudeを呼び出します。Claudeは対応したあと、同じ公式LINEからグループに返信します。</p>
+  </header>
+
+  <section>
+    <h2><span class="num">1</span>何が変わった?</h2>
+    <div class="ba">
+      <div class="card before"><span class="label">これまで</span><p>山口PCの定期タスクが15分おきにLINEを見に行っていました。PCが閉じていると動かず、返信もPCのLINEを画面操作して送っていたため、許可の操作が必要でした。</p></div>
+      <div class="arrow">→</div>
+      <div class="card after"><span class="label">いま</span><p>投稿から約1秒でClaudeが起きます(テストでは受信から1秒で呼び出し、返信は1分以内にグループに届きました)。PCは不要で、15分おきの見回りは止めました。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>いつ動く?</h2>
+    <div class="cols"><table><tbody>
+        <tr><td class="c">グループに投稿があったとき</td><td>OC責任者の投稿で動きます。山口の投稿は、「クロ」という言葉を含むときだけ動きます。</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>全体の流れ</h2>
+    <ol class="flow">
+      <li><div class="who human">OC責任者</div><div class="body"><strong>LINEグループに修正依頼・質問を書く</strong><span>写真を送ったときは、Googleドライブにも保存されます。</span></div></li>
+      <li><div class="who auto">公式LINE</div><div class="body"><strong>「オフィスコンビニ業務通知」が投稿を受け取る</strong><span>LINEの決まりで、1つのグループに入れる公式LINEは1つだけです。そのため、このグループ専用の公式LINEを作りました。</span></div></li>
+      <li><div class="who auto">Apps Script</div><div class="body"><strong>受け取った投稿を「OC受信」シートに記録し、Claudeを呼び出す</strong><span>指示書ページと同じプログラムの中にあります。</span></div></li>
+      <li><div class="who claude">Claude</div><div class="body"><strong>内容を読んで対応し、返信文を「OC返信」シートに1行書く</strong><span>雑談やお礼のときは返信せず、山口に一言報告します。</span></div></li>
+      <li><div class="who auto">Apps Script</div><div class="body"><strong>1分ごとに「OC返信」シートを見て、公式LINEからグループへ送る</strong></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>全体の地図</h2>
+
+    <table>
+      <tr><th>部品</th><th>置き場所</th><th>役割</th></tr>
+      <tr><td>公式LINE「オフィスコンビニ業務通知」</td><td>LINE公式アカウント管理画面</td><td>グループの投稿を受け取り、返信を送る</td></tr>
+      <tr><td>受け口のプログラム</td><td>Apps Script「OC指示書_LINE通知」の末尾(OC受信の部分)</td><td>記録・Claudeの呼び出し・1分ごとの返信送信</td></tr>
+      <tr><td>OC受信シート / OC返信シート</td><td>スプレッドシート「OC指示書_LINE通知」</td><td>届いた投稿の記録 / Claudeが書く返信</td></tr>
+      <tr><td>呼び出し用のタスク</td><td>Claude Code の定期タスク「ビーノのLINE新着で起きる」</td><td>呼ばれたらClaudeが起きる(時刻では動かない)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span>Claudeへの頼み方と、人がやること</h2>
+    <div class="two">
+      <div class="card say"><span class="tag claude">こう話しかける</span>
+      <div class="bubble">(OC責任者がグループに投稿するだけ。山口が頼むことはありません)</div>
+      </div>
+      <div class="card"><span class="tag human">人がやること</span>
+        <ul>
+        <li>OC責任者が依頼を書く</li>
+        <li>Claudeの対応内容を山口が必要に応じて確認する</li>
+        <li>鍵(トークン)を作り直したときは、山口がスクリプトのプロパティに貼り直す</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span>使っている道具</h2>
+    <div class="cols"><table><tbody>
+        <tr><td class="c">LINE公式アカウント(Messaging API)</td><td>受け取りと返信。無料枠は月200通(1通×グループの人数で数えます)。</td></tr>
+        <tr><td class="c">Google Apps Script</td><td>受け口と返信の送信。</td></tr>
+        <tr><td class="c">Googleスプレッドシート</td><td>受信と返信の記録。</td></tr>
+        <tr><td class="c">Claude Code の定期タスク</td><td>呼ばれたら起きる仕組み。</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span>動くための条件</h2>
+    <div class="card">
+      <ul>
+        <li>公式LINEがグループに入っていること</li>
+        <li>スクリプトのプロパティに鍵が3つ入っていること(山口が登録。Claudeはさわりません)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">8</span>こんなときは</h2>
+    <div class="faq">
+      <details><summary>Claudeが起きない</summary><p>「OC受信」シートに投稿が記録されているか見てください。記録はあるのに最後の列が200以外なら、呼び出し用の鍵が切れています。記録もなければ、公式LINEがグループから抜けていないか確認してください。</p></details>
+      <details><summary>返信が届かない</summary><p>「OC返信」シートの「送信済み」列を見てください。エラーと出ていれば、月の無料枠を使い切ったか、鍵が切れています。</p></details>
+      <details><summary>公式LINEを招待してもすぐ退会する</summary><p>そのグループに別の公式LINEが残っています。先にそちらを退会させてください。</p></details>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">9</span>気をつけてほしいこと</h2>
+    <div class="note"><strong>別の公式LINE「山口※業務通知」の設定はさわらないでください</strong><p>ほかのプログラムが使っています。受け取り先(Webhook)や鍵を変えると止まります。</p></div>
+    <div class="note"><strong>鍵(トークン)を作り直さないでください</strong><p>作り直すと、貼り直すまで受け取りも返信も止まります。</p></div>
+    <div class="note"><strong>指示書ページのプログラムを新しく公開し直すときは「新しいデプロイ」にしないでください</strong><p>URLが変わり、公式LINEの受け取り先とずれてしまいます。「デプロイを管理→編集→新バージョン」で更新します。</p></div>
+  </section>
+
+  <footer><span>わからないことは山口まで。 / 最終更新 2026年12月11日</span></footer>
+</div>
+</body>
+</html>
